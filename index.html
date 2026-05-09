@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Revision Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0ede8;
+    --bg2: #e8e4dd;
+    --surface: #ffffff;
+    --surface2: #f7f5f2;
+    --border: #d5cfc6;
+    --text: #1a1714;
+    --text2: #6b6460;
+    --text3: #9c958f;
+    --accent: #e85d2f;
+    --accent2: #2563eb;
+    --red-bg: #fef2f2;
+    --red-text: #dc2626;
+    --red-border: #fca5a5;
+    --yellow-bg: #fffbeb;
+    --yellow-text: #d97706;
+    --yellow-border: #fcd34d;
+    --green-bg: #f0fdf4;
+    --green-text: #16a34a;
+    --green-border: #86efac;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font-main: 'Syne', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #0f0e0d;
+    --bg2: #1a1815;
+    --surface: #1f1d1a;
+    --surface2: #2a2724;
+    --border: #3a3630;
+    --text: #f0ede8;
+    --text2: #a09890;
+    --text3: #706860;
+    --red-bg: #2d1010;
+    --red-text: #f87171;
+    --red-border: #7f1d1d;
+    --yellow-bg: #2d2100;
+    --yellow-text: #fbbf24;
+    --yellow-border: #78350f;
+    --green-bg: #0d2d1a;
+    --green-text: #4ade80;
+    --green-border: #14532d;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-main);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 16px;
+  }
+  .logo span { color: var(--accent); }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .btn-icon {
+    width: 38px; height: 38px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+  .btn-icon:hover { background: var(--border); transform: scale(1.05); }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 1400px; margin: 0 auto; padding: 24px 20px; }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex; gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+  .tab {
+    padding: 8px 18px;
+    border-radius: calc(var(--radius) - 4px);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--font-main);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--accent); color: white; }
+  .tab:hover:not(.active) { background: var(--surface2); color: var(--text); }
+
+  /* DASHBOARD */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .stat-card .click-hint {
+    font-size: 0.7rem; color: var(--text3); margin-top: 8px;
+    font-family: var(--font-mono); opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .stat-card:hover .click-hint { opacity: 1; }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .stat-card.total::before { background: var(--accent2); }
+  .stat-card.weak::before { background: var(--red-text); }
+  .stat-card.strong::before { background: var(--green-text); }
+  .stat-card.topic::before { background: var(--yellow-text); }
+  .stat-emoji { font-size: 1.75rem; margin-bottom: 8px; }
+  .stat-val { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; }
+  .stat-label { font-size: 0.8rem; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+  .stat-sub { font-size: 0.75rem; color: var(--text3); margin-top: 6px; font-family: var(--font-mono); }
+
+  /* SECTION HEADERS */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+  }
+  .section-title { font-size: 1.125rem; font-weight: 700; }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .form-title {
+    font-size: 1.1rem; font-weight: 700; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label {
+    font-size: 0.8rem; font-weight: 700; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: var(--font-main);
+    font-size: 0.9rem;
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,93,47,0.12);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  select option { background: var(--surface); }
+
+  /* TAGS INPUT */
+  .tags-wrapper {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px;
+    display: flex; flex-wrap: wrap; gap: 6px;
+    min-height: 44px;
+    cursor: text;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .tags-wrapper:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,93,47,0.12);
+  }
+  .tag-chip {
+    background: var(--accent);
+    color: white;
+    padding: 2px 8px 2px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .tag-chip button {
+    background: none; border: none; color: white; cursor: pointer;
+    padding: 0; font-size: 12px; line-height: 1; opacity: 0.8;
+  }
+  .tag-chip button:hover { opacity: 1; }
+  .tags-input-inner {
+    border: none; background: transparent; outline: none;
+    font-family: var(--font-main); font-size: 0.9rem;
+    color: var(--text); padding: 2px 4px; min-width: 80px; flex: 1;
+  }
+  .tag-suggestions {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+  }
+  .tag-sugg {
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.1s;
+  }
+  .tag-sugg:hover { border-color: var(--accent); color: var(--accent); background: rgba(232,93,47,0.06); }
+
+  /* CONFIDENCE PICKER */
+  .conf-picker { display: flex; gap: 8px; }
+  .conf-btn {
+    flex: 1; padding: 10px 4px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); background: var(--surface2);
+    font-family: var(--font-main); font-weight: 700; font-size: 0.85rem;
+    cursor: pointer; transition: all 0.15s; color: var(--text2);
+    text-align: center;
+  }
+  .conf-btn[data-val="1"].active, .conf-btn[data-val="2"].active { background: var(--red-bg); border-color: var(--red-text); color: var(--red-text); }
+  .conf-btn[data-val="3"].active { background: var(--yellow-bg); border-color: var(--yellow-text); color: var(--yellow-text); }
+  .conf-btn[data-val="4"].active, .conf-btn[data-val="5"].active { background: var(--green-bg); border-color: var(--green-text); color: var(--green-text); }
+  .conf-btn:hover { transform: translateY(-1px); }
+
+  /* FORM ACTIONS */
+  .form-actions { display: flex; gap: 12px; margin-top: 20px; }
+  .btn-primary {
+    background: var(--accent); color: white;
+    border: none; border-radius: var(--radius-sm);
+    padding: 11px 24px; font-family: var(--font-main);
+    font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    transition: all 0.15s; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { background: #d44e22; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(232,93,47,0.3); }
+  .btn-secondary {
+    background: var(--surface2); color: var(--text2);
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    padding: 11px 20px; font-family: var(--font-main);
+    font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { background: var(--border); color: var(--text); }
+
+  /* FILTERS */
+  .filters-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    box-shadow: var(--shadow);
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 200px; }
+  .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); pointer-events: none; }
+  .search-wrap input { padding-left: 36px; }
+  .filter-select { min-width: 140px; flex: 0 0 auto; }
+  .sort-btn {
+    padding: 10px 14px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); background: var(--surface2);
+    font-family: var(--font-main); font-weight: 600; font-size: 0.85rem;
+    cursor: pointer; color: var(--text2); transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sort-btn.active { border-color: var(--accent2); color: var(--accent2); background: rgba(37,99,235,0.06); }
+  .sort-btn:hover { border-color: var(--text2); }
+
+  /* QUESTIONS TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 700px; }
+  thead { background: var(--surface2); border-bottom: 1px solid var(--border); }
+  th {
+    padding: 12px 16px; text-align: left;
+    font-size: 0.75rem; font-weight: 700; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.07em;
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s; cursor: pointer; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  td { padding: 13px 16px; font-size: 0.875rem; vertical-align: middle; }
+  .q-name { font-weight: 700; color: var(--text); }
+  .platform-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 6px;
+    font-size: 0.72rem; font-weight: 700;
+    background: var(--surface2); color: var(--text2);
+    border: 1px solid var(--border); font-family: var(--font-mono);
+  }
+  .tags-cell { display: flex; flex-wrap: wrap; gap: 4px; max-width: 200px; }
+  .tag-pill {
+    padding: 1px 7px; border-radius: 12px;
+    font-size: 0.7rem; font-weight: 700;
+    background: rgba(232,93,47,0.1); color: var(--accent);
+    border: 1px solid rgba(232,93,47,0.2);
+  }
+  .conf-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 0.78rem; font-weight: 800; font-family: var(--font-mono);
+  }
+  .conf-badge.weak { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+  .conf-badge.medium { background: var(--yellow-bg); color: var(--yellow-text); border: 1px solid var(--yellow-border); }
+  .conf-badge.strong { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+
+  .revise-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--red-bg); color: var(--red-text);
+    border: 1px solid var(--red-border);
+    padding: 2px 8px; border-radius: 6px;
+    font-size: 0.72rem; font-weight: 700;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+  .date-text { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text2); white-space: nowrap; }
+
+  /* ROW COLOR CODING */
+  tbody tr.row-weak { background: rgba(220,38,38,0.04); }
+  tbody tr.row-medium { background: rgba(217,119,6,0.04); }
+  tbody tr.row-strong { background: rgba(22,163,74,0.04); }
+  tbody tr.row-weak:hover { background: rgba(220,38,38,0.09); }
+  tbody tr.row-medium:hover { background: rgba(217,119,6,0.09); }
+  tbody tr.row-strong:hover { background: rgba(22,163,74,0.09); }
+
+  /* ACTIONS */
+  .actions-cell { display: flex; gap: 6px; }
+  .act-btn {
+    padding: 5px 10px; border-radius: 6px; border: 1.5px solid var(--border);
+    background: var(--surface2); cursor: pointer; font-size: 0.75rem;
+    font-family: var(--font-main); font-weight: 600; color: var(--text2);
+    transition: all 0.12s; display: flex; align-items: center; gap: 3px;
+  }
+  .act-btn:hover { transform: translateY(-1px); }
+  .act-btn.edit:hover { border-color: var(--accent2); color: var(--accent2); background: rgba(37,99,235,0.08); }
+  .act-btn.delete:hover { border-color: var(--red-text); color: var(--red-text); background: rgba(220,38,38,0.08); }
+  .act-btn.revised:hover { border-color: var(--green-text); color: var(--green-text); background: rgba(22,163,74,0.08); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    padding: 60px 20px; text-align: center;
+    color: var(--text3); font-size: 0.9rem;
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-title { font-size: 1rem; font-weight: 700; color: var(--text2); margin-bottom: 6px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200; padding: 20px;
+    backdrop-filter: blur(4px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 28px;
+    max-width: 520px; width: 100%;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    transform: scale(0.95) translateY(10px);
+    transition: transform 0.2s;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-title { font-size: 1.1rem; font-weight: 800; }
+  .modal-close { cursor: pointer; background: none; border: none; color: var(--text2); font-size: 1.25rem; }
+  .mistake-note {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text2);
+    font-family: var(--font-mono);
+    white-space: pre-wrap;
+  }
+  .detail-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .detail-item { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 120px; }
+  .detail-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text3); }
+  .detail-val { font-size: 0.9rem; font-weight: 600; font-family: var(--font-mono); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--text); color: var(--bg);
+    padding: 12px 18px; border-radius: var(--radius-sm);
+    font-size: 0.875rem; font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    z-index: 300;
+    transform: translateY(100px); opacity: 0;
+    transition: all 0.3s;
+    display: flex; align-items: center; gap: 8px;
+    max-width: 300px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: #166534; color: #dcfce7; }
+  .toast.error { background: #991b1b; color: #fee2e2; }
+
+  /* SECTION TOGGLE */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .main { padding: 16px 12px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .filters-bar { padding: 12px; }
+    .tabs { width: 100%; }
+    .tab { flex: 1; padding: 8px 10px; font-size: 0.8rem; }
+    .header { padding: 0 16px; }
+    .form-card { padding: 20px 16px; }
+    .conf-btn { font-size: 0.75rem; }
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 4px;
+    height: 6px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .progress-bar { height: 100%; border-radius: 4px; transition: width 0.5s; }
+
+  /* WEAK TOPICS */
+  .weak-topics-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .weak-topic-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px;
+  }
+  .weak-topic-name { font-weight: 700; font-size: 0.875rem; }
+  .weak-topic-count { font-size: 0.75rem; color: var(--red-text); font-weight: 700; font-family: var(--font-mono); }
+
+  .count-badge {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text2); padding: 2px 8px; border-radius: 6px;
+    font-size: 0.75rem; font-weight: 700; font-family: var(--font-mono);
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    DSA <span>Tracker</span>
+  </div>
+  <div class="header-right">
+    <button class="btn-icon" onclick="toggleDark()" title="Toggle Dark Mode" id="themeBtn">🌙</button>
+    <button class="btn-primary" onclick="openAddForm()" style="padding: 8px 16px; font-size: 0.82rem;">
+      ＋ Add Question
+    </button>
+  </div>
+</header>
+
+<main class="main">
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('dashboard', this)">📊 Dashboard</button>
+    <button class="tab" onclick="switchTab('questions', this)">📋 Questions</button>
+    <button class="tab" onclick="switchTab('add', this)" id="addTabBtn">➕ Add / Edit</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section class="section active" id="dashboard">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="form-card">
+      <div class="section-title" style="margin-bottom:16px;">📈 Progress Overview</div>
+      <div id="progressBars"></div>
+    </div>
+    <div class="form-card">
+      <div class="section-title" style="margin-bottom:16px;">🎯 Weak Topics (Confidence ≤ 2)</div>
+      <div id="weakTopicsList" class="weak-topics-list"></div>
+    </div>
+    <div class="form-card" id="dueSection">
+      <div class="section-title" style="margin-bottom:16px;">🔔 Due for Revision Today</div>
+      <div id="dueList"></div>
+    </div>
+  </section>
+
+  <!-- QUESTIONS LIST -->
+  <section class="section" id="questions">
+    <div class="filters-bar">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="Search questions..." oninput="renderTable()">
+      </div>
+      <select class="filter-select" id="filterConf" onchange="renderTable()">
+        <option value="">All Confidence</option>
+        <option value="1">⚡ 1 - Very Weak</option>
+        <option value="2">💧 2 - Weak</option>
+        <option value="3">⚖️ 3 - Medium</option>
+        <option value="4">💪 4 - Strong</option>
+        <option value="5">🏆 5 - Expert</option>
+      </select>
+      <select class="filter-select" id="filterPlatform" onchange="renderTable()">
+        <option value="">All Platforms</option>
+        <option value="LeetCode">LeetCode</option>
+        <option value="GFG">GFG</option>
+        <option value="Codeforces">Codeforces</option>
+        <option value="Other">Other</option>
+      </select>
+      <select class="filter-select" id="filterTag" onchange="renderTable()">
+        <option value="">All Topics</option>
+      </select>
+      <button class="sort-btn" id="sortBtn" onclick="toggleSort()">
+        📅 Sort by Due Date
+      </button>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">All Questions <span class="count-badge" id="tableCount">0</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Question</th>
+              <th>Platform</th>
+              <th>Tags</th>
+              <th>Confidence</th>
+              <th>Last Revised</th>
+              <th>Next Revision</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="empty-icon">🗂️</div>
+        <div class="empty-title">No questions yet</div>
+        <div>Add your first DSA question to get started!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADD / EDIT FORM -->
+  <section class="section" id="add">
+    <div class="form-card">
+      <div class="form-title">
+        <span id="formIcon">✏️</span>
+        <span id="formTitle">Add New Question</span>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Question Name *</label>
+          <input type="text" id="fName" placeholder="e.g. Longest Common Subsequence">
+        </div>
+        <div class="form-group full">
+          <label>Problem Link (URL)</label>
+          <input type="url" id="fLink" placeholder="https://leetcode.com/problems/...">
+        </div>
+        <div class="form-group">
+          <label>Platform *</label>
+          <select id="fPlatform">
+            <option value="">Select platform</option>
+            <option value="LeetCode">LeetCode</option>
+            <option value="GFG">GeeksForGeeks</option>
+            <option value="Codeforces">Codeforces</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Time Complexity</label>
+          <input type="text" id="fTime" placeholder="e.g. O(n²), O(n log n)">
+        </div>
+        <div class="form-group">
+          <label>Last Revised Date *</label>
+          <input type="date" id="fDate">
+        </div>
+        <div class="form-group">
+          <label>Confidence Level *</label>
+          <div class="conf-picker" id="confPicker">
+            <button class="conf-btn" data-val="1" onclick="setConf(1)">1<br><small>Weak</small></button>
+            <button class="conf-btn" data-val="2" onclick="setConf(2)">2<br><small>Low</small></button>
+            <button class="conf-btn" data-val="3" onclick="setConf(3)">3<br><small>Mid</small></button>
+            <button class="conf-btn" data-val="4" onclick="setConf(4)">4<br><small>Good</small></button>
+            <button class="conf-btn" data-val="5" onclick="setConf(5)">5<br><small>Pro</small></button>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>Topic Tags</label>
+          <div class="tags-wrapper" id="tagsWrapper" onclick="document.getElementById('tagInput').focus()">
+            <input class="tags-input-inner" id="tagInput" placeholder="Type & press Enter or comma..." 
+              onkeydown="handleTagKey(event)" oninput="filterSuggestions(this.value)">
+          </div>
+          <div class="tag-suggestions" id="tagSuggestions"></div>
+        </div>
+        <div class="form-group full">
+          <label>Approach / Strategy</label>
+          <textarea id="fApproach" placeholder="Describe your approach, algorithm used, key insight..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Mistake Notes</label>
+          <textarea id="fMistakes" placeholder="Common mistakes, edge cases to remember, what went wrong..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="saveQuestion()">💾 Save Question</button>
+        <button class="btn-secondary" onclick="resetForm()">✕ Clear</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- STAT LIST MODAL -->
+<div class="modal-overlay" id="statModal" onclick="closeStatModal(event)">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <div class="modal-title" id="statModalTitle"></div>
+      <button class="modal-close" onclick="document.getElementById('statModal').classList.remove('open')">✕</button>
+    </div>
+    <div id="statModalContent"></div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle"></div>
+      <button class="modal-close" onclick="document.getElementById('detailModal').classList.remove('open')">✕</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DATA ====================
+const STORAGE_KEY = 'dsa_tracker_v2';
+let questions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let editingId = null;
+let selectedConf = null;
+let selectedTags = [];
+let sortByDue = false;
+
+const ALL_TAGS = ['DP', 'Graph', 'Trees', 'Sliding Window', 'Two Pointer', 'Binary Search',
+  'Greedy', 'Backtracking', 'Heap', 'Stack', 'Queue', 'Linked List', 'String', 'Array',
+  'Hashing', 'Recursion', 'Sorting', 'Trie', 'Segment Tree', 'BFS', 'DFS', 'Math'];
+
+const PLATFORM_ICONS = { LeetCode: '🟡', GFG: '🟢', Codeforces: '🔵', Other: '⚪' };
+
+const DAYS_MAP = { 1: 2, 2: 3, 3: 5, 4: 7, 5: 10 };
+
+// ==================== UTILS ====================
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+}
+
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+function addDays(dateStr, days) {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function isOverdue(nextRev) {
+  return nextRev && nextRev <= today();
+}
+
+function confClass(c) {
+  if (c <= 2) return 'weak';
+  if (c === 3) return 'medium';
+  return 'strong';
+}
+
+function rowClass(c) {
+  if (c <= 2) return 'row-weak';
+  if (c === 3) return 'row-medium';
+  return 'row-strong';
+}
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+// ==================== TABS ====================
+function switchTab(tab, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'questions') { renderTable(); populateTagFilter(); }
+}
+
+function openAddForm() {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('add').classList.add('active');
+  document.getElementById('addTabBtn').classList.add('active');
+}
+
+function toggleDark() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+}
+
+// ==================== CONFIDENCE PICKER ====================
+function setConf(val) {
+  selectedConf = val;
+  document.querySelectorAll('.conf-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.val) === val);
+  });
+}
+
+// ==================== TAGS ====================
+function renderTagChips() {
+  const wrapper = document.getElementById('tagsWrapper');
+  const input = document.getElementById('tagInput');
+  wrapper.querySelectorAll('.tag-chip').forEach(c => c.remove());
+  selectedTags.forEach(tag => {
+    const chip = document.createElement('div');
+    chip.className = 'tag-chip';
+    chip.innerHTML = `${tag}<button onclick="removeTag('${tag}')">×</button>`;
+    wrapper.insertBefore(chip, input);
+  });
+}
+
+function addTag(tag) {
+  tag = tag.trim().replace(/,/g, '');
+  if (!tag || selectedTags.includes(tag)) return;
+  selectedTags.push(tag);
+  renderTagChips();
+  document.getElementById('tagInput').value = '';
+  filterSuggestions('');
+}
+
+function removeTag(tag) {
+  selectedTags = selectedTags.filter(t => t !== tag);
+  renderTagChips();
+}
+
+function handleTagKey(e) {
+  const v = e.target.value;
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    addTag(v);
+  } else if (e.key === 'Backspace' && !v && selectedTags.length) {
+    removeTag(selectedTags[selectedTags.length - 1]);
+  }
+}
+
+function filterSuggestions(val) {
+  const box = document.getElementById('tagSuggestions');
+  const filtered = ALL_TAGS.filter(t =>
+    t.toLowerCase().includes(val.toLowerCase()) && !selectedTags.includes(t)
+  );
+  box.innerHTML = filtered.slice(0, 8).map(t =>
+    `<button class="tag-sugg" onclick="addTag('${t}')">${t}</button>`
+  ).join('');
+}
+
+// ==================== FORM ====================
+function resetForm() {
+  editingId = null;
+  selectedConf = null;
+  selectedTags = [];
+  document.getElementById('fName').value = '';
+  document.getElementById('fLink').value = '';
+  document.getElementById('fPlatform').value = '';
+  document.getElementById('fTime').value = '';
+  document.getElementById('fDate').value = today();
+  document.getElementById('fApproach').value = '';
+  document.getElementById('fMistakes').value = '';
+  document.querySelectorAll('.conf-btn').forEach(b => b.classList.remove('active'));
+  renderTagChips();
+  filterSuggestions('');
+  document.getElementById('formTitle').textContent = 'Add New Question';
+  document.getElementById('formIcon').textContent = '✏️';
+}
+
+function loadForEdit(id) {
+  const q = questions.find(q => q.id === id);
+  if (!q) return;
+  editingId = id;
+  selectedConf = q.confidence;
+  selectedTags = [...q.tags];
+  document.getElementById('fName').value = q.name;
+  document.getElementById('fLink').value = q.link || '';
+  document.getElementById('fPlatform').value = q.platform;
+  document.getElementById('fTime').value = q.timeComplexity || '';
+  document.getElementById('fDate').value = q.lastRevised;
+  document.getElementById('fApproach').value = q.approach || '';
+  document.getElementById('fMistakes').value = q.mistakes || '';
+  setConf(q.confidence);
+  renderTagChips();
+  filterSuggestions('');
+  document.getElementById('formTitle').textContent = 'Edit Question';
+  document.getElementById('formIcon').textContent = '🛠️';
+  openAddForm();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function saveQuestion() {
+  const name = document.getElementById('fName').value.trim();
+  const platform = document.getElementById('fPlatform').value;
+  const lastRevised = document.getElementById('fDate').value;
+  if (!name) { showToast('❗ Question name required', 'error'); return; }
+  if (!platform) { showToast('❗ Platform required', 'error'); return; }
+  if (!selectedConf) { showToast('❗ Select confidence level', 'error'); return; }
+  if (!lastRevised) { showToast('❗ Last revised date required', 'error'); return; }
+
+  const q = {
+    id: editingId || genId(),
+    name,
+    link: document.getElementById('fLink').value.trim(),
+    platform,
+    tags: [...selectedTags],
+    timeComplexity: document.getElementById('fTime').value.trim(),
+    approach: document.getElementById('fApproach').value.trim(),
+    mistakes: document.getElementById('fMistakes').value.trim(),
+    confidence: selectedConf,
+    lastRevised,
+    nextRevision: addDays(lastRevised, DAYS_MAP[selectedConf]),
+    createdAt: editingId ? (questions.find(q => q.id === editingId)?.createdAt || Date.now()) : Date.now()
+  };
+
+  if (editingId) {
+    questions = questions.map(old => old.id === editingId ? q : old);
+    showToast('✅ Question updated!', 'success');
+  } else {
+    questions.unshift(q);
+    showToast('✅ Question saved!', 'success');
+  }
+  save();
+  resetForm();
+  // Switch to questions tab
+  switchTab('questions', document.querySelectorAll('.tab')[1]);
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab')[1].classList.add('active');
+}
+
+// ==================== TABLE ====================
+function getFiltered() {
+  const search = document.getElementById('searchInput')?.value?.toLowerCase() || '';
+  const conf = document.getElementById('filterConf')?.value || '';
+  const plat = document.getElementById('filterPlatform')?.value || '';
+  const tag = document.getElementById('filterTag')?.value || '';
+
+  let data = questions.filter(q => {
+    if (search && !q.name.toLowerCase().includes(search)) return false;
+    if (conf && q.confidence !== parseInt(conf)) return false;
+    if (plat && q.platform !== plat) return false;
+    if (tag && !q.tags.includes(tag)) return false;
+    return true;
+  });
+
+  if (sortByDue) {
+    data = data.sort((a, b) => (a.nextRevision || '9999').localeCompare(b.nextRevision || '9999'));
+  }
+  return data;
+}
+
+function renderTable() {
+  const data = getFiltered();
+  const tbody = document.getElementById('tableBody');
+  const empty = document.getElementById('emptyState');
+  document.getElementById('tableCount').textContent = data.length;
+
+  if (!data.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = data.map(q => {
+    const cc = confClass(q.confidence);
+    const rc = rowClass(q.confidence);
+    const due = isOverdue(q.nextRevision);
+    const nextCell = due
+      ? `<span class="revise-badge">🔔 Revise Now</span>`
+      : `<span class="date-text">${formatDate(q.nextRevision)}</span>`;
+    const confLabels = ['', 'Weak', 'Low', 'Med', 'Good', 'Pro'];
+
+    return `<tr class="${rc}" onclick="showDetail('${q.id}')">
+      <td class="q-name">${escHtml(q.name)}${q.link ? ` <a href="${escAttr(q.link)}" target="_blank" onclick="event.stopPropagation()" title="Open Problem" style="color:var(--accent2);font-size:0.75rem;text-decoration:none;vertical-align:middle;margin-left:4px;">🔗</a>` : ''}</td>
+      <td><span class="platform-badge">${PLATFORM_ICONS[q.platform] || '⚪'} ${q.platform}</span></td>
+      <td><div class="tags-cell">${q.tags.slice(0,3).map(t => `<span class="tag-pill">${t}</span>`).join('')}${q.tags.length > 3 ? `<span class="tag-pill">+${q.tags.length-3}</span>` : ''}</div></td>
+      <td><span class="conf-badge ${cc}">${q.confidence} ${confLabels[q.confidence]}</span></td>
+      <td class="date-text">${formatDate(q.lastRevised)}</td>
+      <td>${nextCell}</td>
+      <td onclick="event.stopPropagation()">
+        <div class="actions-cell">
+          <button class="act-btn edit" onclick="loadForEdit('${q.id}')">✏️ Edit</button>
+          <button class="act-btn revised" onclick="markRevised('${q.id}')">✅ Done</button>
+          <button class="act-btn delete" onclick="deleteQ('${q.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function populateTagFilter() {
+  const all = new Set(questions.flatMap(q => q.tags));
+  const sel = document.getElementById('filterTag');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All Topics</option>' +
+    [...all].sort().map(t => `<option value="${t}" ${t===cur?'selected':''}>${t}</option>`).join('');
+}
+
+function toggleSort() {
+  sortByDue = !sortByDue;
+  document.getElementById('sortBtn').classList.toggle('active', sortByDue);
+  renderTable();
+}
+
+function markRevised(id) {
+  const q = questions.find(q => q.id === id);
+  if (!q) return;
+  q.lastRevised = today();
+  q.nextRevision = addDays(today(), DAYS_MAP[q.confidence]);
+  save();
+  renderTable();
+  showToast('✅ Marked as revised!', 'success');
+}
+
+function deleteQ(id) {
+  if (!confirm('Delete this question?')) return;
+  questions = questions.filter(q => q.id !== id);
+  save();
+  renderTable();
+  renderDashboard();
+  showToast('🗑️ Question deleted');
+}
+
+// ==================== DETAIL MODAL ====================
+function showDetail(id) {
+  const q = questions.find(q => q.id === id);
+  if (!q) return;
+  document.getElementById('modalTitle').textContent = q.name;
+  const confLabels = ['', '⚡ Very Weak', '💧 Weak', '⚖️ Medium', '💪 Strong', '🏆 Expert'];
+  document.getElementById('modalContent').innerHTML = `
+    ${q.link ? `
+    <a href="${escAttr(q.link)}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;padding:8px 14px;background:rgba(37,99,235,0.08);border:1.5px solid rgba(37,99,235,0.25);border-radius:8px;color:var(--accent2);font-weight:700;font-size:0.85rem;text-decoration:none;transition:all 0.15s;" onmouseover="this.style.background='rgba(37,99,235,0.15)'" onmouseout="this.style.background='rgba(37,99,235,0.08)'">
+      🔗 Open Problem on ${escHtml(q.platform)}
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    </a>` : ''}
+    <div class="detail-row">
+      <div class="detail-item">
+        <div class="detail-label">Platform</div>
+        <div class="detail-val">${PLATFORM_ICONS[q.platform] || '⚪'} ${q.platform}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Confidence</div>
+        <div class="detail-val"><span class="conf-badge ${confClass(q.confidence)}">${confLabels[q.confidence]}</span></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Time Complexity</div>
+        <div class="detail-val">${q.timeComplexity || '—'}</div>
+      </div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-item">
+        <div class="detail-label">Last Revised</div>
+        <div class="detail-val">${formatDate(q.lastRevised)}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Next Revision</div>
+        <div class="detail-val">${isOverdue(q.nextRevision) ? '<span class="revise-badge">🔔 Due Now</span>' : formatDate(q.nextRevision)}</div>
+      </div>
+    </div>
+    ${q.tags.length ? `
+    <div style="margin-bottom:14px;">
+      <div class="detail-label" style="margin-bottom:8px;">Tags</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">${q.tags.map(t => `<span class="tag-pill" style="font-size:0.8rem;padding:3px 10px;">${t}</span>`).join('')}</div>
+    </div>` : ''}
+    ${q.approach ? `
+    <div style="margin-bottom:14px;">
+      <div class="detail-label" style="margin-bottom:8px;">💡 Approach</div>
+      <div class="mistake-note">${escHtml(q.approach)}</div>
+    </div>` : ''}
+    ${q.mistakes ? `
+    <div style="margin-bottom:14px;">
+      <div class="detail-label" style="margin-bottom:8px;">⚠️ Mistake Notes</div>
+      <div class="mistake-note" style="border-color:var(--red-border);background:var(--red-bg);">${escHtml(q.mistakes)}</div>
+    </div>` : ''}
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn-primary" onclick="loadForEdit('${q.id}');document.getElementById('detailModal').classList.remove('open')">✏️ Edit</button>
+      <button class="btn-secondary" onclick="markRevised('${q.id}');document.getElementById('detailModal').classList.remove('open')">✅ Mark Revised</button>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('detailModal')) {
+    document.getElementById('detailModal').classList.remove('open');
+  }
+}
+
+function escHtml(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function escAttr(s) {
+  return (s || '').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ==================== STAT MODAL ====================
+function closeStatModal(e) {
+  if (e.target === document.getElementById('statModal')) {
+    document.getElementById('statModal').classList.remove('open');
+  }
+}
+
+function showStatModal(type) {
+  let list = [];
+  let title = '';
+  if (type === 'total') { list = questions; title = '📚 All Questions'; }
+  else if (type === 'weak') { list = questions.filter(q => q.confidence <= 2); title = '⚠️ Weak Questions (Confidence ≤ 2)'; }
+  else if (type === 'strong') { list = questions.filter(q => q.confidence >= 4); title = '🏆 Strong Questions (Confidence ≥ 4)'; }
+  else if (type === 'due') { list = questions.filter(q => isOverdue(q.nextRevision)); title = '🔔 Due for Revision Today'; }
+
+  document.getElementById('statModalTitle').textContent = title;
+
+  if (!list.length) {
+    document.getElementById('statModalContent').innerHTML = `<div class="empty-state"><div class="empty-icon">🎉</div><div class="empty-title">No questions here!</div></div>`;
+  } else {
+    const confLabels = ['','Very Weak','Weak','Medium','Strong','Expert'];
+    document.getElementById('statModalContent').innerHTML = `
+      <div style="font-size:0.78rem;color:var(--text3);margin-bottom:12px;font-family:var(--font-mono);">${list.length} question${list.length!==1?'s':''}</div>
+      <div style="display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;padding-right:4px;">
+        ${list.map(q => `
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;transition:all 0.15s;" 
+               onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'"
+               onclick="document.getElementById('statModal').classList.remove('open');showDetail('${q.id}')">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:800;font-size:0.95rem;margin-bottom:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  ${escHtml(q.name)}
+                  ${q.link ? `<a href="${escAttr(q.link)}" target="_blank" onclick="event.stopPropagation()" title="Open Problem"
+                    style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;background:rgba(37,99,235,0.1);border:1px solid rgba(37,99,235,0.25);border-radius:6px;color:var(--accent2);font-size:0.72rem;font-weight:700;text-decoration:none;white-space:nowrap;"
+                    onmouseover="this.style.background='rgba(37,99,235,0.2)'" onmouseout="this.style.background='rgba(37,99,235,0.1)'">
+                    🔗 Open Link
+                  </a>` : ''}
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                  <span class="platform-badge">${PLATFORM_ICONS[q.platform]||'⚪'} ${q.platform}</span>
+                  ${q.tags.slice(0,3).map(t=>`<span class="tag-pill">${t}</span>`).join('')}
+                  ${q.tags.length>3?`<span class="tag-pill">+${q.tags.length-3}</span>`:''}
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+                <span class="conf-badge ${confClass(q.confidence)}">${q.confidence} ${confLabels[q.confidence]}</span>
+                ${isOverdue(q.nextRevision) ? '<span class="revise-badge" style="font-size:0.7rem;">🔔 Due</span>' : `<span class="date-text" style="font-size:0.75rem;">📅 ${formatDate(q.nextRevision)}</span>`}
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  document.getElementById('statModal').classList.add('open');
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  const total = questions.length;
+  const weak = questions.filter(q => q.confidence <= 2).length;
+  const strong = questions.filter(q => q.confidence >= 4).length;
+  const due = questions.filter(q => isOverdue(q.nextRevision)).length;
+
+  // Weak topic
+  const tagFreq = {};
+  questions.filter(q => q.confidence <= 2).forEach(q => {
+    q.tags.forEach(t => tagFreq[t] = (tagFreq[t] || 0) + 1);
+  });
+  const topWeak = Object.entries(tagFreq).sort((a,b) => b[1]-a[1])[0];
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card total" onclick="showStatModal('total')" style="cursor:pointer;" title="View all questions">
+      <div class="stat-emoji">📚</div>
+      <div class="stat-val">${total}</div>
+      <div class="stat-label">Total Questions</div>
+      <div class="stat-sub">All time solved</div>
+      <div class="click-hint">↗ Click to view list</div>
+    </div>
+    <div class="stat-card weak" onclick="showStatModal('weak')" style="cursor:pointer;" title="View weak questions">
+      <div class="stat-emoji">⚠️</div>
+      <div class="stat-val" style="color:var(--red-text)">${weak}</div>
+      <div class="stat-label">Weak (≤ 2)</div>
+      <div class="stat-sub">Need more practice</div>
+      <div class="click-hint">↗ Click to view list</div>
+    </div>
+    <div class="stat-card strong" onclick="showStatModal('strong')" style="cursor:pointer;" title="View strong questions">
+      <div class="stat-emoji">🏆</div>
+      <div class="stat-val" style="color:var(--green-text)">${strong}</div>
+      <div class="stat-label">Strong (≥ 4)</div>
+      <div class="stat-sub">Well mastered</div>
+      <div class="click-hint">↗ Click to view list</div>
+    </div>
+    <div class="stat-card topic" onclick="showStatModal('due')" style="cursor:pointer;" title="View due today">
+      <div class="stat-emoji">🔔</div>
+      <div class="stat-val" style="color:var(--yellow-text)">${due}</div>
+      <div class="stat-label">Due Today</div>
+      <div class="stat-sub">Need revision</div>
+      <div class="click-hint">↗ Click to view list</div>
+    </div>
+  `;
+
+  // Progress bars
+  const levels = [1,2,3,4,5];
+  const colors = ['var(--red-text)','var(--red-text)','var(--yellow-text)','var(--green-text)','var(--green-text)'];
+  const labels = ['Very Weak (1)','Weak (2)','Medium (3)','Strong (4)','Expert (5)'];
+  document.getElementById('progressBars').innerHTML = levels.map((l, i) => {
+    const cnt = questions.filter(q => q.confidence === l).length;
+    const pct = total ? Math.round(cnt / total * 100) : 0;
+    return `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <div style="min-width:100px;font-size:0.78rem;font-weight:700;color:var(--text2);">${labels[i]}</div>
+        <div class="progress-bar-wrap" style="flex:1;">
+          <div class="progress-bar" style="width:${pct}%;background:${colors[i]};"></div>
+        </div>
+        <div style="min-width:36px;text-align:right;font-size:0.78rem;font-family:var(--font-mono);color:var(--text2);">${cnt}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Weak topics
+  const sorted = Object.entries(tagFreq).sort((a,b) => b[1]-a[1]);
+  const weakBox = document.getElementById('weakTopicsList');
+  if (!sorted.length) {
+    weakBox.innerHTML = '<div style="color:var(--text3);font-size:0.875rem;">🎉 No weak topics! Keep it up.</div>';
+  } else {
+    weakBox.innerHTML = sorted.slice(0, 8).map(([t, c]) => `
+      <div class="weak-topic-item">
+        <span class="weak-topic-name">${t}</span>
+        <span class="weak-topic-count">${c} weak</span>
+      </div>
+    `).join('');
+  }
+
+  // Due list
+  const dueQ = questions.filter(q => isOverdue(q.nextRevision));
+  const dueBox = document.getElementById('dueList');
+  if (!dueQ.length) {
+    dueBox.innerHTML = '<div style="color:var(--text3);font-size:0.875rem;">✅ All caught up! No revisions due.</div>';
+  } else {
+    dueBox.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;">` +
+      dueQ.map(q => `
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--red-bg);border:1px solid var(--red-border);border-radius:8px;">
+          <span style="flex:1;font-weight:700;font-size:0.875rem;">${escHtml(q.name)}</span>
+          <span class="platform-badge">${q.platform}</span>
+          <span class="conf-badge ${confClass(q.confidence)}">${q.confidence}</span>
+          <button class="act-btn revised" onclick="markRevised('${q.id}');renderDashboard()">✅ Done</button>
+        </div>
+      `).join('') + `</div>`;
+  }
+}
+
+// ==================== INIT ====================
+function init() {
+  document.getElementById('fDate').value = today();
+  filterSuggestions('');
+  renderDashboard();
+}
+
+init();
+</script>
+</body>
+</html>
